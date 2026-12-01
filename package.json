@@ -44,11 +44,11 @@
     "@stripe/stripe-js": "^10.2.0",
     "@vuepic/vue-datepicker": "^12.1.0",
     "date-fns": "^4.4.0",
-    "ionicons": "^8.0.9"
+    "ionicons": "^8.1.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@ionic/vue-router": "^9.0.9",
+    "@ionic/vue-router": "^9.0.13",
     "@types/luxon": "^3.7.6",
     "@types/node": "^26.6.5",
     "@typescript-eslint/parser": "^8.72.0",
