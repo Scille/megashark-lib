@@ -1,5 +1,7 @@
 /* Parsec Cloud (https://parsec.cloud) Copyright (c) BUSL-1.1 2016-present Scille SAS */
 
+@use '@lib/theme' as ms;
+
 /* **** Parsec tags **** */
 
 .tag {
@@ -7,4 +9,5 @@
   min-height: auto;
   margin: 0;
   cursor: default;
+  box-shadow: ms.shadow('tag');
 }
