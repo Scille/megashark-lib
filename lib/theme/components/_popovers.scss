@@ -19,7 +19,6 @@
 ion-popover {
   --width: var(--popover-default-width);
   --box-shadow: #{ms.shadow('elevation-md')};
-  --height: fit-content;
 
   &::part(content) {
     border-radius: var(--popover-border-radius);
@@ -31,7 +30,7 @@ ion-popover {
   .popover-viewport {
     border: none;
     border-radius: var(--popover-border-radius);
-    overflow: hidden;
+    overflow: auto;
   }
 }
 
