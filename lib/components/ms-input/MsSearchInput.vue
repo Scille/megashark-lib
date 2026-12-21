@@ -18,7 +18,7 @@
       :placeholder="$msTranslate(placeholder)"
       :clear-input="true"
       aria-hidden="false"
-      @ion-input="onChange($event.target.value)"
+      @ion-input="onChange($event)"
       @ion-focus="hasFocus = true"
       @ion-blur="hasFocus = false"
       @keyup.enter="onEnterPress()"
@@ -30,6 +30,7 @@
 </template>
 
 <script setup lang="ts">
+import { InputInputEventDetail, IonInputCustomEvent } from '@ionic/core';
 import { IonIcon, IonInput } from '@ionic/vue';
 import { Translatable } from '@lib/services';
 import { search } from 'ionicons/icons';
@@ -48,6 +49,7 @@ const emits = defineEmits<{
   (e: 'change', value: string): void;
   (e: 'enter'): void;
   (e: 'update:modelValue', value: string): void;
+  (e: 'clear'): void;
 }>();
 
 defineExpose({
@@ -82,9 +84,12 @@ function onEnterPress(): void {
   }
 }
 
-function onChange(value: any): void {
-  emits('update:modelValue', value);
-  emits('change', value);
+function onChange(event: IonInputCustomEvent<InputInputEventDetail>): void {
+  emits('update:modelValue', event.detail.value ?? '');
+  emits('change', event.detail.value ?? '');
+  if (event.detail.event?.type === 'click' && !event.detail.value) {
+    emits('clear');
+  }
 }
 </script>
 
