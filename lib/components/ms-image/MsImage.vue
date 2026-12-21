@@ -1,13 +1,14 @@
 <!-- Parsec Cloud (https://parsec.cloud) Copyright (c) BUSL-1.1 2016-present Scille SAS -->
 
-<template class="ms-image">
+<template>
   <div
     v-if="isSvg(image)"
-    class="svg-container"
+    class="ms-image svg-container"
     v-html="image"
   />
   <img
     v-else
+    class="ms-image"
     :src="image"
   />
 </template>

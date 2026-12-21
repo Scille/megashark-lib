@@ -60,6 +60,17 @@ $button-sizes: (
     max-width: map.get($props, icon-size);
   }
 
+  .ms-image {
+    width: map.get($props, icon-size);
+    height: map.get($props, icon-size);
+    flex-shrink: 0;
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
   &:has(:not([slot='icon-only'])) {
     .button-icon-right {
       margin-left: $gap;
