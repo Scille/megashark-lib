@@ -1,8 +1,18 @@
 name: Cleanup PR builds
 
 on:
-  pull_request:
+  # `pull_request` workflows do not run when the PR has a merge conflict, which is common
+  # for PRs closed without being merged (e.g. superseded dependabot PRs).
+  # `pull_request_target` always runs. It has access to a privileged token, so this workflow
+  # must never checkout or execute code from the PR.
+  pull_request_target:
     types: [closed]
+
+# Same group as the PR's run of `ci.yml`: cancels a CI still in progress and waits for it to stop,
+# otherwise it could publish a new build after the cleanup is done.
+concurrency:
+  group: Ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -10,19 +20,24 @@ permissions:
 jobs:
   cleanup:
     name: Delete PR build releases
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pin v7.0.1
-        timeout-minutes: 2
-
       - name: Delete releases and tags for this PR
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PREFIX: build-pr${{ github.event.pull_request.number }}-
         run: |
-          prefix="build-pr${{ github.event.pull_request.number }}-"
-          for tag in $(gh release list --repo "${{ github.repository }}" --limit 1000 --json tagName --jq ".[] | select(.tagName | startswith(\"$prefix\")) | .tagName"); do
-            echo "Deleting release/tag: $tag"
-            gh release delete "$tag" --repo "${{ github.repository }}" --yes --cleanup-tag
+          releases=$(gh release list --limit 1000 --json tagName --jq '.[].tagName | select(startswith(env.PREFIX))')
+          for tag in $releases; do
+            echo "Deleting release: $tag"
+            gh release delete "$tag" --yes
+          done
+
+          # Tags are listed separately to also remove the ones without a release
+          refs=$(gh api --paginate "repos/$GH_REPO/git/matching-refs/tags/$PREFIX" --jq '.[].ref')
+          for ref in $refs; do
+            echo "Deleting tag: $ref"
+            gh api --method DELETE "repos/$GH_REPO/git/$ref"
           done
         timeout-minutes: 2
