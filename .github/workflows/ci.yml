@@ -7,7 +7,8 @@ on:
       - master
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  # `cleanup-pr-builds.yml` relies on this name to cancel the CI when a PR is closed
+  group: Ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
